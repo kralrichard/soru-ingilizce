@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Soru İngilizcesi — 20.000 derinleştirici soru</title>
+<meta name="theme-color" content="#0b1020">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{
+  --bg:#0b1020; --fg:#f5f7ff; --dim:#9aa3c0; --card:#141a30; --line:#242c4a;
+  --accent:#38bdf8;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--fg);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif}
+
+/* ---------- üst bar ---------- */
+#top{position:fixed;top:0;left:0;right:0;z-index:30;padding:10px 12px 8px;
+  background:linear-gradient(180deg,rgba(11,16,32,.96),rgba(11,16,32,.75) 70%,transparent);
+  display:flex;align-items:center;gap:8px}
+#brand{font-weight:800;font-size:15px;letter-spacing:.2px;white-space:nowrap}
+#brand small{display:block;font-weight:500;font-size:10.5px;color:var(--dim);letter-spacing:.3px}
+#counter{margin-left:auto;font-variant-numeric:tabular-nums;font-size:12px;color:var(--dim)}
+.iconbtn{background:#1b2340;border:1px solid var(--line);color:var(--fg);border-radius:11px;
+  width:38px;height:38px;font-size:16px;display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
+.iconbtn.on{background:var(--accent);border-color:var(--accent);color:#06121c}
+
+/* ---------- kaydırmalı kartlar ---------- */
+#feed{height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;scroll-behavior:smooth}
+#feed::-webkit-scrollbar{display:none}
+.slide{height:100%;scroll-snap-align:start;scroll-snap-stop:always;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  padding:78px 20px 96px;position:relative;text-align:center}
+.slide::before{content:"";position:absolute;inset:0;z-index:-1;
+  background:radial-gradient(120% 70% at 50% 0%,var(--glow,#1b2a55) 0%,transparent 60%)}
+.badges{display:flex;gap:6px;align-items:center;margin-bottom:18px;flex-wrap:wrap;justify-content:center}
+.cat{font-size:11px;font-weight:700;letter-spacing:.4px;padding:5px 11px;border-radius:999px;
+  background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--c);
+  border:1px solid color-mix(in srgb,var(--c) 45%,transparent);text-transform:uppercase}
+.lvl{font-size:11px;font-weight:700;padding:5px 9px;border-radius:999px;background:#1b2340;
+  color:var(--dim);border:1px solid var(--line)}
+.q{font-size:clamp(23px,6.4vw,38px);line-height:1.28;font-weight:700;letter-spacing:-.3px;
+  max-width:660px;margin:0 0 6px}
+.tr{font-size:clamp(15px,4.2vw,20px);line-height:1.45;color:#c6cfeb;max-width:620px;
+  margin-top:18px;padding-top:18px;border-top:1px solid var(--line);min-height:34px}
+.tr.hidden{filter:blur(7px);opacity:.55;cursor:pointer}
+.hint{margin-top:14px;font-size:12px;color:var(--dim)}
+.acts{position:absolute;bottom:26px;left:0;right:0;display:flex;gap:10px;justify-content:center}
+.acts button{background:#1b2340;border:1px solid var(--line);color:var(--fg);border-radius:14px;
+  height:46px;min-width:52px;padding:0 14px;font-size:18px;cursor:pointer}
+.acts button:active{transform:scale(.94)}
+.acts button.fav{color:#fbbf24}
+
+/* ---------- panel ---------- */
+#panel{position:fixed;inset:0;z-index:40;background:rgba(6,9,20,.72);backdrop-filter:blur(6px);
+  display:none;padding:16px;overflow-y:auto}
+#panel.open{display:block}
+.sheet{max-width:520px;margin:52px auto 40px;background:var(--card);border:1px solid var(--line);
+  border-radius:20px;padding:18px}
+.sheet h2{margin:0 0 4px;font-size:17px}
+.sheet p.sub{margin:0 0 16px;font-size:12.5px;color:var(--dim);line-height:1.5}
+.sheet h3{margin:20px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--dim)}
+#search{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);
+  background:#101733;color:var(--fg);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:#101733;
+  color:var(--fg);font-size:12.5px;cursor:pointer;text-align:left;line-height:1.3}
+.chip small{display:block;color:var(--dim);font-size:10.5px;margin-top:2px}
+.chip.on{border-color:var(--c,var(--accent));background:color-mix(in srgb,var(--c,var(--accent)) 18%,#101733)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;
+  border-bottom:1px solid var(--line);font-size:14px}
+.row:last-child{border-bottom:0}
+.switch{width:48px;height:28px;border-radius:999px;background:#2a3358;border:0;position:relative;cursor:pointer}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;
+  background:#8b96bd;transition:.15s}
+.switch.on{background:var(--accent)}
+.switch.on::after{left:23px;background:#06121c}
+.bigbtn{width:100%;margin-top:18px;padding:14px;border-radius:14px;border:0;background:var(--accent);
+  color:#06121c;font-weight:800;font-size:15px;cursor:pointer}
+.foot{margin-top:14px;font-size:11px;color:var(--dim);text-align:center;line-height:1.6}
+#empty{position:fixed;inset:0;display:none;place-items:center;text-align:center;padding:40px;color:var(--dim)}
+#empty.show{display:grid}
+</style>
+</head>
+<body>
+
+<div id="top">
+  <div id="brand">Soru İngilizcesi<small>derinleştirici / takip soruları</small></div>
+  <div id="counter">–</div>
+  <button class="iconbtn" id="btnSound" title="Otomatik okuma">🔊</button>
+  <button class="iconbtn" id="btnPanel" title="Filtre ve ayarlar">☰</button>
+</div>
+
+<div id="feed"></div>
+<div id="empty"><div>Bu filtreyle soru yok.<br><br>Filtreleri değiştirmeyi dene.</div></div>
+
+<div id="panel">
+  <div class="sheet">
+    <h2>Filtre ve ayarlar</h2>
+    <p class="sub">20.000 İngilizce soru — hepsi <b>takip sorusu</b>: bir hikâyeyi derinleştiren,
+      netleştiren ve eksik bilgiyi çıkaran sorular. Sesli telaffuz + Türkçe anlam.</p>
+
+    <h3>Ara</h3>
+    <input id="search" type="search" placeholder="İngilizce ya da Türkçe kelime…" autocomplete="off">
+
+    <h3>Soru türü</h3>
+    <div class="chips" id="catChips"></div>
+
+    <h3>Seviye</h3>
+    <div class="chips" id="lvlChips"></div>
+
+    <h3>Ayarlar</h3>
+    <div class="row"><span>Kaydırınca otomatik oku</span><button class="switch" id="swAuto"></button></div>
+    <div class="row"><span>Türkçeyi gizle (kendin çevir)</span><button class="switch" id="swHide"></button></div>
+    <div class="row"><span>Yavaş oku</span><button class="switch" id="swSlow"></button></div>
+    <div class="row"><span>Sadece favorilerim (<span id="favCount">0</span>)</span><button class="switch" id="swFav"></button></div>
+    <div class="row"><span>Karıştır</span><button class="switch" id="swShuffle"></button></div>
+
+    <button class="bigbtn" id="btnClose">Kapat</button>
+    <div class="foot">Ses için cihazının İngilizce sesi kullanılır (Web Speech API).<br>
+      İnternetsiz de çalışır.</div>
+  </div>
+</div>
+
+<script src="data.js?v=1"></script>
+<script>
+const CATDESC = {
+  c1:"Belirsiz ifadeyi netleştirir",
+  c2:"Olayın nedenini ve ayrıntılarını açar",
+  c3:"Hikâye için en kritik eksik bilgiyi bulur",
+  c4:"Bir durumun olası nedenlerini ayırt eder",
+  c5:"Duygu, düşünce ve yaşantıyı ortaya çıkarır",
+  c6:"Hikâyeyi baştan sona çözümler",
+  c7:"Kritik bilgiyi çıkarır"
+};
+const CATCOLOR = { c1:"#2dd4bf", c2:"#818cf8", c3:"#fbbf24", c4:"#fb7185",
+                   c5:"#34d399", c6:"#c084fc", c7:"#38bdf8" };
+const CATGLOW  = { c1:"#0f3b3a", c2:"#1e2456", c3:"#3b2f10", c4:"#3d1725",
+                   c5:"#0f3a2a", c6:"#2c1a44", c7:"#12324d" };
+
+const LS = "soru-ing-v1";
+const st = Object.assign({
+  auto:true, hide:false, slow:false, onlyFav:false, shuffle:false,
+  cats:Object.keys(window.CATS), lvls:["A","B","C"], q:"", fav:[], pos:0
+}, JSON.parse(localStorage.getItem(LS) || "{}"));
+const favSet = new Set(st.fav);
+const save = () => { st.fav = [...favSet]; localStorage.setItem(LS, JSON.stringify(st)); };
+
+const feed = document.getElementById("feed");
+const counter = document.getElementById("counter");
+const emptyBox = document.getElementById("empty");
+/* feed her zaman view dizisinin bir penceresini gösterir:
+   offset = ekrandaki ilk kartın view içindeki sırası, drawn = son kartın bir sonrası */
+let view = [], offset = 0, drawn = 0, current = 0;
+
+/* ------------------------------------------------- ses */
+let voice = null;
+function pickVoice(){
+  const vs = speechSynthesis.getVoices().filter(v => /^en(-|_)/i.test(v.lang));
+  voice = vs.find(v => /Google US English|Samantha|Microsoft (Aria|Jenny|Zira)/i.test(v.name))
+       || vs.find(v => /^en(-|_)US/i.test(v.lang)) || vs[0] || null;
+}
+pickVoice(); speechSynthesis.onvoiceschanged = pickVoice;
+
+function speak(text){
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US"; if (voice) u.voice = voice;
+  u.rate = st.slow ? 0.62 : 0.95; u.pitch = 1;
+  speechSynthesis.speak(u);
+}
+
+/* ------------------------------------------------- veri seçimi */
+function hash(i){ let x = (i + 1) * 2654435761 % 4294967296; x ^= x >>> 15; return x; }
+function build(){
+  const keep = view.length ? view[current] : null;   // filtre değişse de bulunduğun soruda kal
+  const q = st.q.trim().toLowerCase();
+  const cats = new Set(st.cats), lvls = new Set(st.lvls);
+  view = [];
+  for (let i = 0; i < DATA.length; i++){
+    const d = DATA[i];
+    if (!cats.has(d[2]) || !lvls.has(d[3])) continue;
+    if (st.onlyFav && !favSet.has(i)) continue;
+    if (q && d[0].toLowerCase().indexOf(q) < 0 && d[1].toLowerCase().indexOf(q) < 0) continue;
+    view.push(i);
+  }
+  if (st.shuffle) view.sort((a, b) => hash(a) - hash(b));
+  feed.innerHTML = ""; offset = 0; drawn = 0; current = 0;
+  emptyBox.classList.toggle("show", view.length === 0);
+  more(); paintCounter();
+  feed.scrollTop = 0;
+  if (keep !== null) goTo(view.indexOf(keep));
+}
+
+/* n. soruya atla — araya binlerce kart basmadan, sadece çevresini çizerek */
+function goTo(n){
+  if (n < 1 || n >= view.length) return;
+  feed.innerHTML = "";
+  offset = n; drawn = n;                       // hedef soru en üstteki kart olur
+  while (drawn < Math.min(view.length, n + 15)) more();
+  current = n; paintCounter();
+  feed.scrollTo({ top: 0, behavior:"instant" });   // önceki sorular ilk kaydırmada eklenir
+}
+
+function slide(n){
+  const i = view[n], d = DATA[i];
+  const el = document.createElement("section");
+  el.className = "slide";
+  el.dataset.n = n; el.dataset.i = i;
+  el.style.setProperty("--c", CATCOLOR[d[2]]);
+  el.style.setProperty("--glow", CATGLOW[d[2]]);
+  const tr = document.createElement("div");
+  tr.className = "tr" + (st.hide ? " hidden" : "");
+  tr.textContent = d[1];
+  tr.onclick = () => tr.classList.remove("hidden");
+
+  const badges = document.createElement("div");
+  badges.className = "badges";
+  badges.innerHTML = `<span class="cat">${CATS[d[2]]}</span><span class="lvl">${d[3]}</span>`;
+
+  const q = document.createElement("h1");
+  q.className = "q"; q.textContent = d[0];
+  q.onclick = () => speak(d[0]);
+
+  const acts = document.createElement("div");
+  acts.className = "acts";
+  const bSpeak = document.createElement("button"); bSpeak.textContent = "🔊";
+  bSpeak.onclick = () => speak(d[0]);
+  const bSlow = document.createElement("button"); bSlow.textContent = "🐢";
+  bSlow.onclick = () => { const s = st.slow; st.slow = true; speak(d[0]); st.slow = s; };
+  const bFav = document.createElement("button");
+  const paintFav = () => { bFav.textContent = favSet.has(i) ? "★" : "☆";
+                           bFav.classList.toggle("fav", favSet.has(i)); };
+  bFav.onclick = () => { favSet.has(i) ? favSet.delete(i) : favSet.add(i); paintFav(); save();
+                         document.getElementById("favCount").textContent = favSet.size; };
+  paintFav();
+  const bTr = document.createElement("button"); bTr.textContent = "🇹🇷";
+  bTr.onclick = () => tr.classList.toggle("hidden");
+  acts.append(bSpeak, bSlow, bTr, bFav);
+
+  el.append(badges, q, tr, acts);
+  if (st.hide) { const h = document.createElement("div"); h.className = "hint";
+                 h.textContent = "Türkçesi için dokun"; el.append(h); }
+  return el;
+}
+
+function more(){                      // sona ekle
+  const end = Math.min(drawn + 15, view.length);
+  const frag = document.createDocumentFragment();
+  for (let n = drawn; n < end; n++) frag.append(slide(n));
+  feed.append(frag); drawn = end;
+}
+
+function earlier(){                   // başa ekle (atladıktan sonra geri kaydırma)
+  if (offset <= 0) return;
+  const start = Math.max(0, offset - 15);
+  const frag = document.createDocumentFragment();
+  for (let n = start; n < offset; n++) frag.append(slide(n));
+  const hBefore = feed.scrollHeight, topBefore = feed.scrollTop;
+  feed.prepend(frag);
+  // bazı tarayıcılar (scroll anchoring) kaydırmayı kendisi kaydırır; sadece kaydırmayana ekle
+  if (feed.scrollTop === topBefore)
+    feed.scrollTo({ top: topBefore + (feed.scrollHeight - hBefore), behavior:"instant" });
+  offset = start;
+}
+
+function paintCounter(){
+  counter.textContent = view.length
+    ? (current + 1).toLocaleString("tr") + " / " + view.length.toLocaleString("tr")
+    : "0";
+}
+
+/* ------------------------------------------------- kaydırma */
+let lastSpoken = -1;
+feed.addEventListener("scroll", () => {
+  const n = offset + Math.round(feed.scrollTop / feed.clientHeight);
+  if (n !== current){
+    current = n; paintCounter();
+    st.pos = view[n]; save();
+    if (st.auto){
+      const s = feed.children[n - offset];
+      if (s && +s.dataset.n !== lastSpoken){ lastSpoken = +s.dataset.n; speak(DATA[+s.dataset.i][0]); }
+    }
+  }
+  if (drawn - n < 8 && drawn < view.length) more();
+  if (n - offset < 3 && offset > 0) earlier();
+}, { passive:true });
+
+/* ------------------------------------------------- panel */
+const panel = document.getElementById("panel");
+document.getElementById("btnPanel").onclick = () => panel.classList.add("open");
+document.getElementById("btnClose").onclick = () => { panel.classList.remove("open"); build(); };
+panel.onclick = e => { if (e.target === panel){ panel.classList.remove("open"); build(); } };
+
+const catChips = document.getElementById("catChips");
+Object.keys(CATS).forEach(c => {
+  const b = document.createElement("button");
+  b.className = "chip" + (st.cats.includes(c) ? " on" : "");
+  b.style.setProperty("--c", CATCOLOR[c]);
+  b.innerHTML = `<b>${CATS[c]}</b><small>${CATDESC[c]}</small>`;
+  b.onclick = () => {
+    const i = st.cats.indexOf(c);
+    if (i < 0) st.cats.push(c); else if (st.cats.length > 1) st.cats.splice(i, 1); else return;
+    b.classList.toggle("on"); save();
+  };
+  catChips.append(b);
+});
+const lvlNames = { A:"A · kısa", B:"B · orta", C:"C · uzun" };
+const lvlChips = document.getElementById("lvlChips");
+["A","B","C"].forEach(l => {
+  const b = document.createElement("button");
+  b.className = "chip" + (st.lvls.includes(l) ? " on" : "");
+  b.textContent = lvlNames[l];
+  b.onclick = () => {
+    const i = st.lvls.indexOf(l);
+    if (i < 0) st.lvls.push(l); else if (st.lvls.length > 1) st.lvls.splice(i, 1); else return;
+    b.classList.toggle("on"); save();
+  };
+  lvlChips.append(b);
+});
+
+const search = document.getElementById("search");
+search.value = st.q;
+let t = null;
+search.oninput = () => { st.q = search.value; save(); clearTimeout(t); t = setTimeout(build, 260); };
+
+function sw(id, key, after){
+  const b = document.getElementById(id);
+  b.classList.toggle("on", !!st[key]);
+  b.onclick = () => { st[key] = !st[key]; b.classList.toggle("on", st[key]); save(); if (after) after(); };
+}
+sw("swAuto","auto");  sw("swHide","hide", build);  sw("swSlow","slow");
+sw("swFav","onlyFav", build);  sw("swShuffle","shuffle", build);
+document.getElementById("favCount").textContent = favSet.size;
+
+const btnSound = document.getElementById("btnSound");
+const paintSound = () => { btnSound.classList.toggle("on", st.auto);
+                           btnSound.textContent = st.auto ? "🔊" : "🔇"; };
+btnSound.onclick = () => { st.auto = !st.auto; paintSound(); save();
+                           document.getElementById("swAuto").classList.toggle("on", st.auto);
+                           if (!st.auto) speechSynthesis.cancel(); };
+paintSound();
+
+/* ------------------------------------------------- klavye */
+addEventListener("keydown", e => {
+  if (panel.classList.contains("open")) return;
+  if (e.key === "ArrowDown" || e.key === " ") { e.preventDefault();
+    feed.scrollTo({ top:(current + 1 - offset) * feed.clientHeight, behavior:"smooth" }); }
+  if (e.key === "ArrowUp") { e.preventDefault();
+    feed.scrollTo({ top:Math.max(0, current - 1 - offset) * feed.clientHeight, behavior:"smooth" }); }
+  if (e.key.toLowerCase() === "s") { const s = feed.children[current - offset];
+    if (s) speak(DATA[+s.dataset.i][0]); }
+});
+
+build();
+if (st.pos) goTo(view.indexOf(st.pos));      /* kaldığı yerden devam */
+/* çevrimdışı çalışma (yerel geliştirmede kapalı: eski sürüm önbellekten gelmesin) */
+if ("serviceWorker" in navigator && !/^(localhost|127\.|\[?::1)/.test(location.hostname))
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
