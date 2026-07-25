@@ -562,6 +562,25 @@ for my $cid (sort keys %CAT) {
   printf STDERR "%s (%s): %d aday\n", $cid, $name, scalar(@out);
 }
 
+# ---------------------------------------------------------------- zorluk puanı
+# kolaydan zora sıralama için: uzunluk + dilbilgisi yükü
+sub difficulty {
+  my ($en) = @_;
+  my $l = lc $en;
+  my @w = split /\s+/, $en;
+  my $s = scalar(@w) * 10 + int(length($en) / 4);
+  $s += 14 if $l =~ /\bwould\b|\bcould\b|\bmight\b/;      # kip / koşul
+  $s += 12 if $l =~ /\bif\b|\bwere\b|\bhad not\b|\bhadn't\b/;
+  $s += 9  if $l =~ /\bhave you\b|\bhas \b|\bhad \b|\bbeen\b/;   # bitmiş zamanlar
+  $s += 8  if $l =~ /\bthat\b|\bwhich\b|\bwhile\b|\bbecause\b|\bwhether\b/;  # yan cümle
+  $s += 6  if $l =~ /\bwhen\b|\bbefore\b|\bafter\b|\bduring\b/;
+  $s += 7  if $l =~ /,/;                                   # iki parçalı soru
+  $s += 6  if $l =~ /\bnobody\b|\bnever\b|\bnot\b|\bwithout\b/;
+  $s += 5  if $l =~ /\bexactly\b|\bstill\b|\banyone\b|\banything\b/;
+  $s += 6  if $l =~ /\bof\b.*\bof\b|\babout\b.*\bthat\b/;  # üst üste tamlama
+  return $s;
+}
+
 # eşit dağıtım -> 20000
 my $TARGET = 20000;
 my @cids = sort keys %pool;
@@ -572,19 +591,28 @@ OUTER: while (@final < $TARGET) {
     my $i = $idx{$cid} // 0;
     next if $i > $#{$pool{$cid}};
     my $r = $pool{$cid}[$i]; $idx{$cid} = $i + 1; $added++;
-    my $wc = scalar(split /\s+/, $r->[0]);
-    my $lvl = $wc <= 6 ? "A" : ($wc <= 9 ? "B" : "C");
-    push @final, [$r->[0], $r->[1], $cid, $lvl];
+    push @final, [$r->[0], $r->[1], $cid, "", difficulty($r->[0])];
     last OUTER if @final >= $TARGET;
   }
   last unless $added;
 }
 
-printf STDERR "TOPLAM: %d\n", scalar(@final);
+# kolaydan zora sırala; eşit puanlılar arasında sıra rastgele (kategoriler karışsın)
+@final = sort { $a->[4] <=> $b->[4] || rnd() <=> 0.5 } @final;
+
+# seviye etiketi artık zorluk üçlüğü: A kolay / B orta / C zor
+my $n = scalar(@final);
+for my $k (0 .. $n - 1) {
+  $final[$k][3] = $k < $n / 3 ? "A" : ($k < 2 * $n / 3 ? "B" : "C");
+}
+
+printf STDERR "TOPLAM: %d\n", $n;
 my %cc; my %lc;
 $cc{$_->[2]}++ for @final; $lc{$_->[3]}++ for @final;
 printf STDERR "kategori: %s\n", join(", ", map { "$_=$cc{$_}" } sort keys %cc);
 printf STDERR "seviye: %s\n", join(", ", map { "$_=$lc{$_}" } sort keys %lc);
+printf STDERR "zorluk: en kolay=%d (%s)\n", $final[0][4], $final[0][0];
+printf STDERR "zorluk: en zor=%d (%s)\n", $final[-1][4], $final[-1][0];
 
 # data.js yaz
 open(my $fh, '>', 'data.js') or die $!;
@@ -594,8 +622,8 @@ print $fh join(",", map { "$_:\"".$CAT{$_}[0]."\"" } sort keys %CAT);
 print $fh "};\nwindow.DATA=[\n";
 my @rows;
 for my $r (@final) {
-  my @e = map { my $x = $_; $x =~ s/\\/\\\\/g; $x =~ s/"/\\"/g; "\"$x\"" } @$r;
-  push @rows, "[".join(",", @e)."]";
+  my @e = map { my $x = $_; $x =~ s/\\/\\\\/g; $x =~ s/"/\\"/g; "\"$x\"" } @{$r}[0 .. 3];
+  push @rows, "[".join(",", @e, $r->[4])."]";     # 5. alan: zorluk puanı (sayı)
 }
 print $fh join(",\n", @rows);
 print $fh "\n];\n";

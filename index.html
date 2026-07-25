@@ -46,11 +46,32 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
   margin-top:18px;padding-top:18px;border-top:1px solid var(--line);min-height:34px}
 .tr.hidden{filter:blur(7px);opacity:.55;cursor:pointer}
 .hint{margin-top:14px;font-size:12px;color:var(--dim)}
-.acts{position:absolute;bottom:26px;left:0;right:0;display:flex;gap:10px;justify-content:center}
+.acts{position:absolute;bottom:24px;left:0;right:0;display:flex;gap:8px;justify-content:center}
 .acts button{background:#1b2340;border:1px solid var(--line);color:var(--fg);border-radius:14px;
-  height:46px;min-width:52px;padding:0 14px;font-size:18px;cursor:pointer}
+  height:46px;min-width:48px;padding:0 11px;font-size:18px;cursor:pointer}
 .acts button:active{transform:scale(.94)}
 .acts button.fav{color:#fbbf24}
+.acts button.recording{background:#fb7185;border-color:#fb7185;color:#2a0713;
+  animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.55}}
+
+/* film linkleri */
+.links{position:absolute;bottom:82px;left:0;right:0;display:flex;gap:16px;
+  justify-content:center;flex-wrap:wrap;padding:0 16px}
+.links a{color:var(--c);font-size:12.5px;text-decoration:none;white-space:nowrap;
+  border-bottom:1px dashed color-mix(in srgb,var(--c) 50%,transparent);padding-bottom:2px}
+
+/* telaffuz puanı */
+.rec{margin-top:16px;min-height:24px;font-size:12.5px;color:var(--dim);max-width:620px}
+.pct{font-size:30px;font-weight:800;line-height:1.1;letter-spacing:-.5px}
+.pct.good{color:#34d399} .pct.mid{color:#fbbf24} .pct.bad{color:#fb7185}
+.words{margin-top:8px;font-size:14px;line-height:1.7}
+.words .ok{color:#8ef0c6}
+.words .bad{color:#fca5b5;text-decoration:underline wavy #fb7185}
+.said{margin-top:6px;font-size:12px;color:var(--dim);font-style:italic}
+.best{margin-top:6px;font-size:11.5px;color:var(--dim)}
+.rec button.play{background:#1b2340;border:1px solid var(--line);color:var(--fg);
+  border-radius:10px;height:30px;padding:0 12px;font-size:12.5px;margin-top:8px;cursor:pointer}
 
 /* ---------- panel ---------- */
 #panel{position:fixed;inset:0;z-index:40;background:rgba(6,9,20,.72);backdrop-filter:blur(6px);
@@ -99,7 +120,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
   <div class="sheet">
     <h2>Filtre ve ayarlar</h2>
     <p class="sub">20.000 İngilizce soru — hepsi <b>takip sorusu</b>: bir hikâyeyi derinleştiren,
-      netleştiren ve eksik bilgiyi çıkaran sorular. Sesli telaffuz + Türkçe anlam.</p>
+      netleştiren ve eksik bilgiyi çıkaran sorular. <b>Kolaydan zora</b> sıralı; her açılışta
+      aynı seviyeden farklı cümleler gelir. Sesli telaffuz + Türkçe anlam.</p>
 
     <h3>Ara</h3>
     <input id="search" type="search" placeholder="İngilizce ya da Türkçe kelime…" autocomplete="off">
@@ -110,12 +132,20 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
     <h3>Seviye</h3>
     <div class="chips" id="lvlChips"></div>
 
+    <h3>Telaffuz</h3>
+    <div class="row"><span id="statLine">Henüz kayıt yok</span>
+      <button class="play" id="btnResetScores" style="background:#1b2340;border:1px solid var(--line);
+        color:var(--fg);border-radius:10px;height:32px;padding:0 12px;font-size:12.5px;cursor:pointer">Sıfırla</button></div>
+    <p class="sub" style="margin:10px 0 0">Kartlardaki 🎤 ile soruyu sesli oku; söylediğini
+      dinleyip yüzde kaçını doğru telaffuz ettiğini gösterir, yanlış kelimeleri işaretler ve
+      kendi sesini geri dinletir.</p>
+
     <h3>Ayarlar</h3>
     <div class="row"><span>Kaydırınca otomatik oku</span><button class="switch" id="swAuto"></button></div>
     <div class="row"><span>Türkçeyi gizle (kendin çevir)</span><button class="switch" id="swHide"></button></div>
     <div class="row"><span>Yavaş oku</span><button class="switch" id="swSlow"></button></div>
     <div class="row"><span>Sadece favorilerim (<span id="favCount">0</span>)</span><button class="switch" id="swFav"></button></div>
-    <div class="row"><span>Karıştır</span><button class="switch" id="swShuffle"></button></div>
+    <div class="row"><span>Tamamen karıştır <small style="color:var(--dim)">(kolaydan zora sırayı bırak)</small></span><button class="switch" id="swShuffle"></button></div>
 
     <button class="bigbtn" id="btnClose">Kapat</button>
     <div class="foot">Ses için cihazının İngilizce sesi kullanılır (Web Speech API).<br>
@@ -142,8 +172,9 @@ const CATGLOW  = { c1:"#0f3b3a", c2:"#1e2456", c3:"#3b2f10", c4:"#3d1725",
 const LS = "soru-ing-v1";
 const st = Object.assign({
   auto:true, hide:false, slow:false, onlyFav:false, shuffle:false,
-  cats:Object.keys(window.CATS), lvls:["A","B","C"], q:"", fav:[], pos:0
+  cats:Object.keys(window.CATS), lvls:["A","B","C"], q:"", fav:[], ord:0, scores:{}
 }, JSON.parse(localStorage.getItem(LS) || "{}"));
+if (!st.scores) st.scores = {};
 const favSet = new Set(st.fav);
 const save = () => { st.fav = [...favSet]; localStorage.setItem(LS, JSON.stringify(st)); };
 
@@ -172,8 +203,141 @@ function speak(text){
   speechSynthesis.speak(u);
 }
 
+/* ------------------------------------------------- telaffuz puanı (mikrofon) */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const canRecord = !!(navigator.mediaDevices && window.MediaRecorder);
+
+const words = s => s.toLowerCase().replace(/[^a-z0-9']+/g, " ").trim().split(/\s+/).filter(Boolean);
+
+function lev(a, b){                                  // küçük yazım farkları için
+  if (Math.abs(a.length - b.length) > 2) return 9;
+  const d = Array.from({length:a.length+1}, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 0; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1] + (a[i-1]===b[j-1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+const same = (a, b) => a === b || (a.length > 3 && b.length > 3 && lev(a, b) <= 1);
+
+/* hedef cümlenin hangi kelimeleri söylendi (sıra korunarak eşleme) */
+function match(target, said){
+  const n = target.length, m = said.length;
+  const dp = Array.from({length:n+1}, () => new Uint16Array(m+1));
+  for (let i = n-1; i >= 0; i--) for (let j = m-1; j >= 0; j--)
+    dp[i][j] = same(target[i], said[j]) ? dp[i+1][j+1] + 1 : Math.max(dp[i+1][j], dp[i][j+1]);
+  const hit = new Array(n).fill(false);
+  let i = 0, j = 0;
+  while (i < n && j < m){
+    if (same(target[i], said[j])) { hit[i] = true; i++; j++; }
+    else if (dp[i+1][j] >= dp[i][j+1]) i++; else j++;
+  }
+  return hit;
+}
+
+let activeRec = null;                                // aynı anda tek kayıt
+function stopActive(){ if (activeRec) { activeRec.stop(); activeRec = null; } }
+
+/* kart üzerinde kayıt + puanlama */
+function listen(dataIdx, btn, box){
+  if (activeRec && activeRec.btn === btn) { stopActive(); return; }
+  stopActive();
+  speechSynthesis.cancel();
+
+  const target = words(DATA[dataIdx][0]);
+  let recog = null, media = null, chunks = [], done = false;
+
+  const finish = (pct, saidText) => {
+    if (done) return; done = true;
+    btn.classList.remove("recording"); btn.textContent = "🎤";
+    activeRec = null;
+    if (media && media.state === "recording") media.stop();
+    if (pct === null) return;
+    const hit = match(target, words(saidText));
+    const good = hit.filter(Boolean).length;
+    const cls = pct >= 85 ? "good" : pct >= 60 ? "mid" : "bad";
+    const best = Math.max(st.scores[dataIdx] || 0, pct);
+    st.scores[dataIdx] = best; save(); paintStats();
+    box.innerHTML =
+      `<div class="pct ${cls}">%${pct}</div>` +
+      `<div>${good}/${target.length} kelime doğru</div>` +
+      `<div class="words">${DATA[dataIdx][0].split(/\s+/).map((w, k) =>
+         `<span class="${hit[k] ? "ok" : "bad"}">${w}</span>`).join(" ")}</div>` +
+      (saidText ? `<div class="said">duyduğum: “${saidText}”</div>` : "") +
+      `<div class="best">en iyi denemen: %${best}</div>`;
+    if (chunks.length) addPlayback(box, chunks, media && media.mimeType);
+  };
+
+  const start = () => {
+    if (!SR){
+      box.innerHTML = `<div>Bu tarayıcı telaffuz puanlamayı desteklemiyor.<br>
+        Chrome (Android / masaüstü) ya da Edge'de çalışır.</div>`;
+      return;
+    }
+    recog = new SR();
+    recog.lang = "en-US"; recog.interimResults = false; recog.maxAlternatives = 3;
+    btn.classList.add("recording"); btn.textContent = "⏹";
+    box.innerHTML = `<div>🎙 Dinliyorum… soruyu İngilizce oku, bitince ⏹ ’a bas.</div>`;
+    activeRec = { btn, stop(){ try { recog.stop(); } catch(e){} if (media && media.state === "recording") media.stop(); } };
+
+    recog.onresult = e => {
+      const alts = [...e.results[0]].map(a => a.transcript);
+      // en yüksek puanı veren alternatifi al
+      let bestPct = 0, bestTxt = alts[0] || "";
+      for (const a of alts){
+        const hit = match(target, words(a));
+        const pct = Math.round(100 * hit.filter(Boolean).length / target.length);
+        if (pct > bestPct){ bestPct = pct; bestTxt = a; }
+      }
+      finish(bestPct, bestTxt);
+    };
+    recog.onerror = e => {
+      if (done) return; done = true;
+      btn.classList.remove("recording"); btn.textContent = "🎤"; activeRec = null;
+      if (media && media.state === "recording") media.stop();
+      box.innerHTML = `<div>${ e.error === "not-allowed"
+        ? "Mikrofon izni verilmedi. Tarayıcı ayarlarından izin ver."
+        : e.error === "no-speech" ? "Ses duyamadım, tekrar dener misin?"
+        : "Mikrofon hatası: " + e.error }</div>`;
+    };
+    recog.onend = () => { if (!done) finish(null); };
+    try { recog.start(); } catch(e){ box.innerHTML = "<div>Mikrofon başlatılamadı.</div>"; }
+  };
+
+  if (canRecord){                                   // sesini geri dinleyebilmek için kayıt
+    navigator.mediaDevices.getUserMedia({ audio:true }).then(stream => {
+      try {
+        media = new MediaRecorder(stream);
+        media.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+        media.onstop = () => stream.getTracks().forEach(t => t.stop());
+        media.start();
+      } catch(e){}
+      start();
+    }).catch(() => start());
+  } else start();
+}
+
+function addPlayback(box, chunks, type){
+  const blob = new Blob(chunks, { type: type || "audio/webm" });
+  const url = URL.createObjectURL(blob);
+  const b = document.createElement("button");
+  b.className = "play"; b.textContent = "▶ kendi sesini dinle";
+  const audio = new Audio(url);
+  b.onclick = () => { speechSynthesis.cancel(); audio.currentTime = 0; audio.play(); };
+  box.append(b);
+}
+
 /* ------------------------------------------------- veri seçimi */
-function hash(i){ let x = (i + 1) * 2654435761 % 4294967296; x ^= x >>> 15; return x; }
+/* data.js kolaydan zora sıralı gelir. Sıralamayı bozmadan her açılışta farklı cümleler
+   görünsün diye 40'lık bloklar kendi içinde karıştırılır (zorluk akışı korunur). */
+function blockShuffle(a, size){
+  for (let s = 0; s < a.length; s += size){
+    const e = Math.min(s + size, a.length);
+    for (let i = e - 1; i > s; i--){
+      const j = s + Math.floor(Math.random() * (i - s + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+  }
+}
 function build(){
   const keep = view.length ? view[current] : null;   // filtre değişse de bulunduğun soruda kal
   const q = st.q.trim().toLowerCase();
@@ -186,7 +350,7 @@ function build(){
     if (q && d[0].toLowerCase().indexOf(q) < 0 && d[1].toLowerCase().indexOf(q) < 0) continue;
     view.push(i);
   }
-  if (st.shuffle) view.sort((a, b) => hash(a) - hash(b));
+  blockShuffle(view, st.shuffle ? view.length : 40);
   feed.innerHTML = ""; offset = 0; drawn = 0; current = 0;
   emptyBox.classList.toggle("show", view.length === 0);
   more(); paintCounter();
@@ -224,12 +388,28 @@ function slide(n){
   q.className = "q"; q.textContent = d[0];
   q.onclick = () => speak(d[0]);
 
+  const rec = document.createElement("div");            // telaffuz puanı alanı
+  rec.className = "rec";
+  if (st.scores[i]) rec.innerHTML = `<div class="best">en iyi telaffuz puanın: %${st.scores[i]}</div>`;
+
+  const links = document.createElement("div");          // gerçek filmlerde/videolarda dinle
+  links.className = "links";
+  const phrase = moviePhrase(d[0]);
+  links.innerHTML =
+    `<a href="https://www.playphrase.me/#/search?q=${encodeURIComponent(phrase)}"
+        target="_blank" rel="noopener">🎬 Filmlerde izle</a>` +
+    `<a href="https://youglish.com/pronounce/${encodeURIComponent(phrase)}/english"
+        target="_blank" rel="noopener">📺 YouGlish'te dinle</a>`;
+
   const acts = document.createElement("div");
   acts.className = "acts";
   const bSpeak = document.createElement("button"); bSpeak.textContent = "🔊";
   bSpeak.onclick = () => speak(d[0]);
   const bSlow = document.createElement("button"); bSlow.textContent = "🐢";
   bSlow.onclick = () => { const s = st.slow; st.slow = true; speak(d[0]); st.slow = s; };
+  const bMic = document.createElement("button"); bMic.textContent = "🎤";
+  bMic.title = "Söyle, telaffuzunu puanlayayım";
+  bMic.onclick = () => listen(i, bMic, rec);
   const bFav = document.createElement("button");
   const paintFav = () => { bFav.textContent = favSet.has(i) ? "★" : "☆";
                            bFav.classList.toggle("fav", favSet.has(i)); };
@@ -238,12 +418,19 @@ function slide(n){
   paintFav();
   const bTr = document.createElement("button"); bTr.textContent = "🇹🇷";
   bTr.onclick = () => tr.classList.toggle("hidden");
-  acts.append(bSpeak, bSlow, bTr, bFav);
+  acts.append(bSpeak, bSlow, bMic, bTr, bFav);
 
-  el.append(badges, q, tr, acts);
+  el.append(badges, q, tr);
   if (st.hide) { const h = document.createElement("div"); h.className = "hint";
                  h.textContent = "Türkçesi için dokun"; el.append(h); }
+  el.append(rec, links, acts);
   return el;
+}
+
+/* filmlerde bulunma ihtimali yüksek olan çekirdek ifade (ilk 5 kelime) */
+function moviePhrase(en){
+  const w = en.replace(/[?.!,]/g, "").split(/\s+/);
+  return w.slice(0, Math.min(5, Math.max(3, w.length - 1))).join(" ");
 }
 
 function more(){                      // sona ekle
@@ -278,7 +465,10 @@ feed.addEventListener("scroll", () => {
   const n = offset + Math.round(feed.scrollTop / feed.clientHeight);
   if (n !== current){
     current = n; paintCounter();
-    st.pos = view[n]; save();
+    stopActive();                       // kart değişince kaydı bitir
+    st.ord = n; save();                 // ilerleme sırayla saklanır: yenileyince
+                                        // aynı zorluk seviyesinden farklı cümleler gelir
+
     if (st.auto){
       const s = feed.children[n - offset];
       if (s && +s.dataset.n !== lastSpoken){ lastSpoken = +s.dataset.n; speak(DATA[+s.dataset.i][0]); }
@@ -307,7 +497,7 @@ Object.keys(CATS).forEach(c => {
   };
   catChips.append(b);
 });
-const lvlNames = { A:"A · kısa", B:"B · orta", C:"C · uzun" };
+const lvlNames = { A:"A · kolay", B:"B · orta", C:"C · zor" };
 const lvlChips = document.getElementById("lvlChips");
 ["A","B","C"].forEach(l => {
   const b = document.createElement("button");
@@ -335,6 +525,21 @@ sw("swAuto","auto");  sw("swHide","hide", build);  sw("swSlow","slow");
 sw("swFav","onlyFav", build);  sw("swShuffle","shuffle", build);
 document.getElementById("favCount").textContent = favSet.size;
 
+/* telaffuz istatistiği */
+function paintStats(){
+  const v = Object.values(st.scores);
+  document.getElementById("statLine").textContent = v.length
+    ? "Ortalama telaffuz: %" + Math.round(v.reduce((a, b) => a + b, 0) / v.length) +
+      " · " + v.length.toLocaleString("tr") + " cümle okundu"
+    : "Henüz kayıt yok";
+}
+paintStats();
+document.getElementById("btnResetScores").onclick = () => {
+  if (!Object.keys(st.scores).length) return;
+  st.scores = {}; save(); paintStats();
+  document.querySelectorAll(".rec").forEach(r => r.innerHTML = "");
+};
+
 const btnSound = document.getElementById("btnSound");
 const paintSound = () => { btnSound.classList.toggle("on", st.auto);
                            btnSound.textContent = st.auto ? "🔊" : "🔇"; };
@@ -355,7 +560,7 @@ addEventListener("keydown", e => {
 });
 
 build();
-if (st.pos) goTo(view.indexOf(st.pos));      /* kaldığı yerden devam */
+if (st.ord) goTo(Math.min(st.ord, view.length - 1));   /* kaldığın zorluk sırasından devam */
 /* çevrimdışı çalışma (yerel geliştirmede kapalı: eski sürüm önbellekten gelmesin) */
 if ("serviceWorker" in navigator && !/^(localhost|127\.|\[?::1)/.test(location.hostname))
   navigator.serviceWorker.register("sw.js").catch(()=>{});

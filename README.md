@@ -17,16 +17,32 @@ Canlı: https://kralrichard.github.io/soru-ingilizce/
 | **Hikâye çözümleme** | Hikâyeyi baştan sona çözümler | *Where does the story of your breakup really begin?* — Ayrılığının hikâyesi asıl nerede başlıyor? |
 | **Kritik bilgi** | Kritik bilgiyi çıkarır | *What is the exact date the illness started?* — Hastalık tam olarak hangi tarihte başladı? |
 
-Her türden ~2.857 soru (toplam 20.000), üç uzunluk seviyesi (A kısa / B orta / C uzun).
+Her türden ~2.857 soru (toplam 20.000).
+
+## Sıralama: kolaydan zora
+
+Sorular zorluk puanına göre **kolaydan zora** dizili (44 → 204 puan): puan; kelime sayısı,
+uzunluk ve dilbilgisi yükünden (kip/koşul `would, if`, bitmiş zamanlar, yan cümle, iki parçalı
+soru, olumsuzluk) hesaplanıyor. Seviye etiketleri bu sıralamanın üçte birlik dilimleri:
+**A kolay / B orta / C zor**.
+
+Sıra bozulmadan çeşitlilik: 40'lık bloklar her açılışta kendi içinde karıştırılır. Yani
+**ekranı her yenilediğinde aynı zorluk seviyesinden farklı cümleler** çıkar, zorluk akışı bozulmaz.
+İlerlemen sıra numarası olarak saklandığı için kaldığın seviyeden devam edersin.
 
 ## Kullanım
 
 - **Yukarı kaydır** → sıradaki soru (Shorts gibi). Klavyede `↓` `↑`, okumak için `S`.
 - **🔊** normal okur, **🐢** yavaş okur, soruya dokunmak da okur.
+- **🎤** telaffuz puanı: soruyu sesli oku, uygulama **yüzde kaçını doğru söylediğini** gösterir,
+  yanlış kelimelerin altını çizer ve **kendi sesini geri dinletir**. En iyi puanın saklanır,
+  panelde ortalaman görünür. (Puanlama Chrome/Edge'de çalışır; ses kaydı her yerde.)
+- **🎬 Filmlerde izle** (PlayPhrase.me) ve **📺 YouGlish'te dinle** — sorunun çekirdek ifadesini
+  gerçek film ve video sahnelerinde dinlersin.
 - **🇹🇷** Türkçeyi gizler/gösterir, **☆** favoriye ekler.
-- **☰** panelinden: arama, soru türü, seviye, otomatik okuma, *Türkçeyi gizle* (kendin çevir),
-  sadece favoriler, karıştır.
-- Kaldığın soru, favorilerin ve ayarların cihazda saklanır.
+- **☰** panelinden: arama, soru türü, seviye, telaffuz ortalaması, otomatik okuma,
+  *Türkçeyi gizle* (kendin çevir), sadece favoriler, tamamen karıştır.
+- Kaldığın sıra, favorilerin, telaffuz puanların ve ayarların cihazda saklanır.
 
 ## Yerelde çalıştırma
 
@@ -59,7 +75,7 @@ perl gen.pl        # -> data.js (20.000 satır)
 | Dosya | Ne işe yarar |
 |---|---|
 | `index.html` | Uygulama (HTML + CSS + JS, tek dosya) |
-| `data.js` | 20.000 soru: `[İngilizce, Türkçe, kategori, seviye]` |
+| `data.js` | 20.000 soru: `[İngilizce, Türkçe, kategori, seviye, zorluk puanı]` — kolaydan zora sıralı |
 | `gen.pl` | Soru üretici (Perl, bağımlılık yok) |
 | `sw.js`, `manifest.json` | Çevrimdışı çalışma / telefona kurulabilir uygulama |
 | `serve.ps1` | Yerel sunucu (Node/Python gerekmez) |
