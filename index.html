@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Soru İngilizcesi — 20.000 derinleştirici soru</title>
+<title>Soru İngilizcesi — 24.000 gerçek soru cümlesi</title>
 <meta name="theme-color" content="#0b1020">
 <link rel="manifest" href="manifest.json">
 <style>
@@ -107,7 +107,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 <body>
 
 <div id="top">
-  <div id="brand">Soru İngilizcesi<small>derinleştirici / takip soruları</small></div>
+  <div id="brand">Soru İngilizcesi<small>günlük hayattan gerçek sorular</small></div>
   <div id="counter">–</div>
   <button class="iconbtn" id="btnSound" title="Otomatik okuma">🔊</button>
   <button class="iconbtn" id="btnPanel" title="Filtre ve ayarlar">☰</button>
@@ -119,9 +119,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 <div id="panel">
   <div class="sheet">
     <h2>Filtre ve ayarlar</h2>
-    <p class="sub">20.000 İngilizce soru — hepsi <b>takip sorusu</b>: bir hikâyeyi derinleştiren,
-      netleştiren ve eksik bilgiyi çıkaran sorular. <b>Kolaydan zora</b> sıralı; her açılışta
-      aynı seviyeden farklı cümleler gelir. Sesli telaffuz + Türkçe anlam.</p>
+    <p class="sub">24.000 <b>gerçek</b> İngilizce soru — hepsi Tatoeba açık korpusundan, günlük
+      hayatta gerçekten kurulmuş cümleler; Türkçeleri de insan çevirisi. <b>Kolaydan zora</b>
+      sıralı; her açılışta aynı seviyeden farklı cümleler gelir. Sesli telaffuz + Türkçe anlam.</p>
 
     <h3>Ara</h3>
     <input id="search" type="search" placeholder="İngilizce ya da Türkçe kelime…" autocomplete="off">
@@ -153,16 +153,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
   </div>
 </div>
 
-<script src="data.js?v=2"></script>
+<script src="data.js?v=3"></script>
 <script>
 const CATDESC = {
-  c1:"Belirsiz ifadeyi netleştirir",
-  c2:"Olayın nedenini ve ayrıntılarını açar",
-  c3:"Hikâye için en kritik eksik bilgiyi bulur",
-  c4:"Bir durumun olası nedenlerini ayırt eder",
-  c5:"Duygu, düşünce ve yaşantıyı ortaya çıkarır",
-  c6:"Hikâyeyi baştan sona çözümler",
-  c7:"Kritik bilgiyi çıkarır"
+  c1:"What / Which — bilgi sorar",
+  c2:"How — yol, yöntem, miktar",
+  c3:"Why — sebep sorar",
+  c4:"Who / Where / When — kişi, yer, zaman",
+  c5:"Can you… / Would you… — rica, izin, teklif",
+  c6:"Do / Is / Have… — evet ya da hayır",
+  c7:"…değil mi? / …right? — onaylatma"
 };
 const CATCOLOR = { c1:"#2dd4bf", c2:"#818cf8", c3:"#fbbf24", c4:"#fb7185",
                    c5:"#34d399", c6:"#c084fc", c7:"#38bdf8" };

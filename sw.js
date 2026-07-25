@@ -1,5 +1,5 @@
-const CACHE = "soru-ingilizce-v2";
-const FILES = ["./", "./index.html", "./data.js?v=2", "./manifest.json"];
+const CACHE = "soru-ingilizce-v3";
+const FILES = ["./", "./index.html", "./data.js?v=3", "./manifest.json"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

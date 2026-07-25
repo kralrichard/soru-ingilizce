@@ -1,7 +1,7 @@
 {
-  "name": "Soru İngilizcesi — derinleştirici sorular",
+  "name": "Soru İngilizcesi — gerçek soru cümleleri",
   "short_name": "Soru İngilizcesi",
-  "description": "20.000 İngilizce takip sorusu: açıklayıcı, derinleştirici, anahtar, tanısal, keşif, hikâye çözümleme ve kritik bilgi soruları — sesli telaffuz ve Türkçe anlamlarıyla.",
+  "description": "Günlük hayatta gerçekten kurulan 24.000 İngilizce soru cümlesi (Tatoeba korpusu) — insan çevirisi Türkçeleri, sesli telaffuz ve telaffuz puanıyla.",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",
